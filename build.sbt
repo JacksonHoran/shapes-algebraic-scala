@@ -1,14 +1,11 @@
-name := "shapes-oo-scala"
+name := "shapes-algebraic-scala"
 
-version := "0.5"
+version := "0.6"
 
 libraryDependencies ++= Seq(
-  "org.creativescala"    %% "doodle"            % "0.34.0",
-  "org.log4s"            %% "log4s"             % "1.10.0",
-  "org.slf4j"            %  "slf4j-simple"      % "1.7.30",
-  "com.github.sbt.junit" %  "jupiter-interface" % JupiterKeys.jupiterVersion.value % Test
+  "io.higherkindness" %% "droste-core"     % "0.10.0",
+  "io.chrisdavenport" %% "cats-scalacheck" % "0.3.2"  % Test,
+  "org.typelevel"     %% "cats-laws"       % "2.13.0" % Test
 )
 
-// Doodle's offline (BufferedImage) rendering uses Java2D; run tests headless.
-Test / fork := true
-Test / javaOptions += "-Djava.awt.headless=true"
+enablePlugins(ScraiPlugin)
