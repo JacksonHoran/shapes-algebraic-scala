@@ -28,12 +28,12 @@ object behaviorTests extends Properties("behaviorTests"):
   property("depthComplexGroup") = Prop { de(complexGroup) == 6 }
 
   val bb = scheme.cata(boundingBox)
-  property("boundingBoxSimpleRectangle") = Prop { bb(simpleRectangle) == location(0, 0, rectangle(80, 120)) }
-  property("boundingBoxSimpleLocation") = Prop { bb(simpleLocation) == location(70, 30, rectangle(80, 120)) }
-  property("boundingBoxSimpleEllipse") = Prop { bb(simpleEllipse) == location(-50, -30, rectangle(100, 60)) }
-  property("boundingBoxBasicGroup") = Prop { bb(basicGroup) == location(-50, -30, rectangle(100, 70)) }
-  property("boundingBoxSimpleGroup") = Prop { bb(simpleGroup) == location(150, 70, rectangle(350, 280)) }
-  property("boundingBoxComplexGroup") = Prop { bb(complexGroup) == location(30, 60, rectangle(470, 320)) }
+  property("boundingBoxSimpleRectangle") = Prop { bb(simpleRectangle) == box(0, 0, 80, 120) }
+  property("boundingBoxSimpleLocation") = Prop { bb(simpleLocation) == box(70, 30, 80, 120) }
+  property("boundingBoxSimpleEllipse") = Prop { bb(simpleEllipse) == box(-50, -30, 100, 60) }
+  property("boundingBoxBasicGroup") = Prop { bb(basicGroup) == box(-50, -30, 100, 70) }
+  property("boundingBoxSimpleGroup") = Prop { bb(simpleGroup) == box(150, 70, 350, 280) }
+  property("boundingBoxComplexGroup") = Prop { bb(complexGroup) == box(30, 60, 470, 320) }
 
   def sc(factor: Int) = scheme.cata(scale(factor))
   property("scaleSimpleRectangle") = Prop { sc(2)(simpleRectangle) == rectangle(160, 240) }

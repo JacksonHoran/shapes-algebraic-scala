@@ -10,7 +10,6 @@ import higherkindness.droste.*
   */
 object behaviors:
 
-  import higherkindness.droste.data.Fix
   import structures.{Shape, ShapeF}
   import ShapeF.*
   import Shape.{ellipse, group, location, rectangle}
@@ -41,34 +40,30 @@ object behaviors:
     case Group(ss*)        => group(ss*)
 
   /**
-    * Computes the bounding box of a shape. As in project 1a, the carrier
-    * is `Shape`, and every result has the form `Location(x, y, Rectangle(w, h))`.
-    * This is documented here informally but not enforced by the type system.
+    * The result type of `boundingBox`: exactly a `Location` whose child is
+    * exactly a `Rectangle`. In project 1a this was an informal convention on
+    * top of the result type `Shape`; here the type system enforces it.
+    * Like `Some(Some(None))` vs. `Some(None)`, the nesting is part of the type,
+    * so this is a nonrecursive two-level `ShapeF` value, not a `Fix[ShapeF]`.
     */
-  val boundingBox: Algebra[ShapeF, Shape] = Algebra:
-    case Rectangle(w, h)   => location(0, 0, rectangle(w, h))
-    case Ellipse(w, h)     => location(-w, -h, rectangle(2 * w, 2 * h))
-    case Location(x, y, b) =>
-      val (bx, by, bw, bh) = unpack(b)
-      location(x + bx, y + by, rectangle(bw, bh))
-    case Group(bs*) =>
-      if bs.isEmpty then location(0, 0, rectangle(0, 0))
-      else
-        val corners = bs.map { b =>
-          val (bx, by, bw, bh) = unpack(b)
-          (bx, by, bx + bw, by + bh)
-        }
-        val minX = corners.map(_._1).min
-        val minY = corners.map(_._2).min
-        val maxX = corners.map(_._3).max
-        val maxY = corners.map(_._4).max
-        location(minX, minY, rectangle(maxX - minX, maxY - minY))
+  type BoundingBox = Location[Rectangle]
 
-  /** Extracts (x, y, width, height) from a bounding box of the form `Location(x, y, Rectangle(w, h))`. */
-  private def unpack(b: Shape): (Int, Int, Int, Int) =
-    (Fix.un[ShapeF](b): @unchecked) match
-      case Location(x, y, r) =>
-        (Fix.un[ShapeF](r): @unchecked) match
-          case Rectangle(w, h) => (x, y, w, h)
+  /** Creates a bounding box. `new` keeps the precise case types (`apply` would widen them to `ShapeF`). */
+  def box(x: Int, y: Int, width: Int, height: Int): BoundingBox =
+    new Location(x, y, new Rectangle(width, height))
+
+  /** Computes the bounding box of a shape; no runtime checks or `@unchecked` patterns needed. */
+  val boundingBox: Algebra[ShapeF, BoundingBox] = Algebra:
+    case Rectangle(w, h)   => box(0, 0, w, h)
+    case Ellipse(w, h)     => box(-w, -h, 2 * w, 2 * h)
+    case Location(x, y, b) => box(x + b.x, y + b.y, b.shape.width, b.shape.height)
+    case Group(bs*) =>
+      if bs.isEmpty then box(0, 0, 0, 0)
+      else
+        val minX = bs.map(_.x).min
+        val minY = bs.map(_.y).min
+        val maxX = bs.map(b => b.x + b.shape.width).max
+        val maxY = bs.map(b => b.y + b.shape.height).max
+        box(minX, minY, maxX - minX, maxY - minY)
 
 end behaviors
